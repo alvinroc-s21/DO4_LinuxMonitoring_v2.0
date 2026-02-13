@@ -4,9 +4,7 @@ source check_2_parameter.sh
 source check_3_parameter.sh
 
 validate() {
-
-    echo "Параметры внутри validate: '$1' '$2' '$3'" >&2
-    
+      
      [[ $# -ne 3 ]] && { echo "Ошибка! Вы должны ввести 3 параметра"; return 1; }
      
     local dir
