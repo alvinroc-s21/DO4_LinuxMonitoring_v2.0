@@ -65,7 +65,6 @@ for ((d=0; d<DAYS; d++)); do
 
     for ((i=0; i<RECORDS; i++)); do
 
-        # Увеличиваем время случайным шагом (1-600 сек)
         increment=$((RANDOM%600 + 1))
         base_timestamp=$((base_timestamp + increment))
 
