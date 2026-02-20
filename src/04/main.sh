@@ -60,15 +60,15 @@ for ((d=0; d<DAYS; d++)); do
     
     echo "Создание файла $LOG_FILE. Количество записей: $RECORDS"
 
-
-    base_timestamp=$(date -d "$CURRENT_DATE 00:00:00" +%s)
+    start_of_day=$(date -d "$CURRENT_DATE 00:00:00" +%s)
 
     for ((i=0; i<RECORDS; i++)); do
 
-        increment=$((RANDOM%600 + 1))
-        base_timestamp=$((base_timestamp + increment))
+       random_seconds=$((RANDOM % 86400))
+       log_timestamp=$((start_of_day + random_seconds))
 
-        log_date=$(date -d "@$base_timestamp" +"%d/%b/%Y:%H:%M:%S +0000")
+       log_date=$(date -d "@$log_timestamp" +"%d/%b/%Y:%H:%M:%S +0000")
+
 
         ip=$(generate_ip)
         status=${STATUS_CODES[$RANDOM % ${#STATUS_CODES[@]}]}
