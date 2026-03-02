@@ -3,21 +3,21 @@
 OUTPUT_FILE="/var/www/html/metrics.prom"
 
 while true; do
-    # ===== CPU =====
+    
     CPU_IDLE=$(top -bn1 | grep "Cpu(s)" | awk '{print $8}' | sed 's/,/./')
     CPU_USAGE=$(echo "100 - $CPU_IDLE" | bc)
 
-    # ===== RAM =====
+ 
     MEM_TOTAL=$(grep MemTotal /proc/meminfo | awk '{print $2}')
     MEM_AVAILABLE=$(grep MemAvailable /proc/meminfo | awk '{print $2}')
     MEM_USED=$(echo "$MEM_TOTAL - $MEM_AVAILABLE" | bc)
 
-    # ===== Disk (root /) =====
+   
     DISK_TOTAL=$(df -B1 / | tail -1 | awk '{print $2}')
     DISK_USED=$(df -B1 / | tail -1 | awk '{print $3}')
     DISK_AVAILABLE=$(df -B1 / | tail -1 | awk '{print $4}')
 
-    # ===== Формирование Prometheus файла =====
+ 
     cat <<EOF > $OUTPUT_FILE
 # HELP system_cpu_usage_percent CPU usage in percent
 # TYPE system_cpu_usage_percent gauge
