@@ -11,7 +11,7 @@
 
 Запускаем сервер для анализа логов, созданных в задании №4:
 
-![8](C:\Users\gener\Documents\Project\DO4_LinuxMonitoring_v2.0.ID_356280-1\src\06\8.png)
+![8](8.png)
 
 `goaccess *.log --log-format=COMBINED -o report.html --real-time-html` 
 
