@@ -51,36 +51,40 @@ generate_size() {
     echo $((RANDOM%5000 + 200))
 }
 
-for ((d=0; d<DAYS; d++)); do
+for ((d=0; d<DAYS; d++)); do 
+  CURRENT_DATE=$(date -d "$START_DATE + $d day" +"%Y-%m-%d")
+  LOG_FILE="$OUTPUT_DIR/nginx_log_$CURRENT_DATE.log"
+  RECORDS=$((RANDOM%901 + 100)) 
+  echo "Создание файла $LOG_FILE. Количество записей: $RECORDS" 
+  start_of_day=$(date -d "$CURRENT_DATE 00:00:00" +%s)
+  current_timestamp=$start_of_day
 
-    CURRENT_DATE=$(date -d "$START_DATE + $d day" +"%Y-%m-%d")
-    LOG_FILE="$OUTPUT_DIR/nginx_log_$CURRENT_DATE.log"
+for ((i=0; i<RECORDS; i++)); do
 
-    RECORDS=$((RANDOM%901 + 100))  
-    
-    echo "Создание файла $LOG_FILE. Количество записей: $RECORDS"
-
-    start_of_day=$(date -d "$CURRENT_DATE 00:00:00" +%s)
-
-    for ((i=0; i<RECORDS; i++)); do
-
-       random_seconds=$((RANDOM % 86400))
-       log_timestamp=$((start_of_day + random_seconds))
-
-       log_date=$(date -d "@$log_timestamp" +"%d/%b/%Y:%H:%M:%S +0000")
+   
+    increment=$((RANDOM % 200 + 1))
+    next_timestamp=$((current_timestamp + increment))
 
 
-        ip=$(generate_ip)
-        status=${STATUS_CODES[$RANDOM % ${#STATUS_CODES[@]}]}
-        method=${METHODS[$RANDOM % ${#METHODS[@]}]}
-        url=${URLS[$RANDOM % ${#URLS[@]}]}
-        agent=${USER_AGENTS[$RANDOM % ${#USER_AGENTS[@]}]}
-        size=$(generate_size)
+    end_of_day=$((start_of_day + 86399))
+    if (( next_timestamp > end_of_day )); then
+        next_timestamp=$end_of_day
+    fi
 
-        echo "$ip - - [$log_date] \"$method $url HTTP/1.1\" $status $size \"-\" \"$agent\"" >> "$LOG_FILE"
+    current_timestamp=$next_timestamp
 
-    done
+    log_date=$(date -d "@$current_timestamp" +"%d/%b/%Y:%H:%M:%S +0000")
 
+    ip=$(generate_ip)
+    status=${STATUS_CODES[$RANDOM % ${#STATUS_CODES[@]}]}
+    method=${METHODS[$RANDOM % ${#METHODS[@]}]}
+    url=${URLS[$RANDOM % ${#URLS[@]}]}
+    agent=${USER_AGENTS[$RANDOM % ${#USER_AGENTS[@]}]}
+    size=$(generate_size)
+
+    echo "$ip - - [$log_date] \"$method $url HTTP/1.1\" $status $size \"-\" \"$agent\"" >> "$LOG_FILE"
+
+done
 done
 
 echo "Генерация завершена!"
